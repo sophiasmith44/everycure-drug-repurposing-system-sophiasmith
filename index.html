@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedMatch — Drug Repurposing Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:      #0f1a14;
+    --ink-mid:  #3a4a40;
+    --ink-soft: #6b7d72;
+    --paper:    #f5f2eb;
+    --paper-2:  #edeae1;
+    --paper-3:  #e2ddd3;
+    --green:    #1a6641;
+    --green-lt: #d0e8d8;
+    --amber:    #b85c1a;
+    --amber-lt: #f5e0cc;
+    --blue:     #1a4a7a;
+    --blue-lt:  #d0e0f0;
+    --score-1:  #c5d9c8;
+    --score-2:  #8ab89a;
+    --score-3:  #3d8a5c;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans:  'DM Sans', system-ui, sans-serif;
+    --mono:  'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 16px;
+    font-weight: 300;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3.5rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 20% 50%, rgba(26,102,65,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 80% 30%, rgba(26,74,122,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--score-2);
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.1s;
+  }
+
+  header h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.25s;
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--score-2);
+  }
+
+  .header-sub {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: rgba(245,242,235,0.7);
+    max-width: 560px;
+    margin: 0 auto;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.4s;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding: 0.45rem 1rem;
+    border: 1px solid rgba(138,184,154,0.4);
+    border-radius: 2rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--score-2);
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.55s;
+  }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--score-3); display: inline-block; }
+
+  /* ── MAIN ── */
+  main { max-width: 900px; margin: 0 auto; padding: 0 1.5rem 5rem; }
+
+  /* ── SECTION BLOCKS ── */
+  section { padding: 3.5rem 0 0; }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--paper-3);
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+    font-weight: 400;
+    line-height: 1.25;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+
+  p { color: var(--ink-mid); margin-bottom: 1rem; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── HOW IT WORKS ── */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--paper-3);
+    border: 1px solid var(--paper-3);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 2rem;
+  }
+
+  .step {
+    background: var(--paper);
+    padding: 1.75rem 1.5rem;
+    position: relative;
+  }
+
+  .step-num {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-bottom: 0.6rem;
+  }
+
+  .step h3 {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+
+  .step p { font-size: 0.88rem; color: var(--ink-soft); margin: 0; }
+
+  .step-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 0.9rem;
+    font-size: 1rem;
+  }
+
+  .step:nth-child(1) .step-icon { background: var(--amber-lt); }
+  .step:nth-child(2) .step-icon { background: var(--blue-lt); }
+  .step:nth-child(3) .step-icon { background: var(--green-lt); }
+  .step:nth-child(4) .step-icon { background: var(--paper-2); }
+
+  /* ── GRAPH VISUAL ── */
+  .graph-visual {
+    background: var(--ink);
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    margin-top: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    row-gap: 1.5rem;
+  }
+
+  .gv-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .gv-label {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(245,242,235,0.4);
+    margin-bottom: 0.3rem;
+  }
+
+  .gv-pill {
+    padding: 0.35rem 0.9rem;
+    border-radius: 2rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .gv-pill.drug    { background: rgba(184,92,26,0.25); color: #f5c49a; border: 1px solid rgba(184,92,26,0.4); }
+  .gv-pill.target  { background: rgba(26,74,122,0.3);  color: #9dc4f0; border: 1px solid rgba(26,74,122,0.5); }
+  .gv-pill.disease { background: rgba(26,102,65,0.3);  color: #8fd4a8; border: 1px solid rgba(26,102,65,0.5); }
+
+  .gv-arrow {
+    padding: 0 0.8rem;
+    color: rgba(245,242,235,0.25);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    align-self: center;
+    margin-top: 1.4rem;
+  }
+
+  .gv-caption {
+    width: 100%;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: rgba(245,242,235,0.35);
+    margin-top: 0.5rem;
+  }
+
+  /* ── RESULTS ── */
+  .results-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .results-count {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    background: var(--paper-2);
+    padding: 0.35rem 0.85rem;
+    border-radius: 2rem;
+    border: 1px solid var(--paper-3);
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    padding: 0.3rem 0.75rem;
+    border-radius: 2rem;
+    border: 1px solid var(--paper-3);
+    background: var(--paper);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* ── MATCH CARDS ── */
+  .cards { display: flex; flex-direction: column; gap: 1px; background: var(--paper-3); border: 1px solid var(--paper-3); border-radius: 12px; overflow: hidden; }
+
+  .card {
+    background: var(--paper);
+    padding: 1.4rem 1.5rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem 1.4rem;
+    align-items: start;
+    transition: background 0.15s;
+    cursor: default;
+  }
+
+  .card:hover { background: var(--paper-2); }
+
+  .card-rank {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--ink-soft);
+    padding-top: 0.15rem;
+    min-width: 2rem;
+  }
+
+  .card-body {}
+
+  .card-drug {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    color: var(--ink);
+    margin-bottom: 0.15rem;
+  }
+
+  .card-arrow {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    align-items: center;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 3px;
+  }
+
+  .tag.approved { background: var(--amber-lt); color: var(--amber); }
+  .tag.disease  { background: var(--blue-lt);  color: var(--blue);  }
+  .tag.target   { background: var(--green-lt); color: var(--green); }
+
+  .card-explanation {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .card-score {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+    padding-top: 0.1rem;
+  }
+
+  .score-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+  }
+
+  .score-label.weak     { background: #e8efe9; color: #5a7a60; }
+  .score-label.moderate { background: #c8dece; color: #2d6640; }
+  .score-label.strong   { background: #3d8a5c; color: #fff; }
+
+  .score-bar {
+    display: flex;
+    gap: 3px;
+  }
+
+  .score-pip {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    background: var(--paper-3);
+  }
+
+  .score-pip.filled { background: var(--score-3); }
+
+  .card.hidden { display: none; }
+
+  /* ── CODE BLOCK ── */
+  .code-wrap {
+    background: var(--ink);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    overflow-x: auto;
+  }
+
+  .code-wrap pre {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: rgba(245,242,235,0.55);
+    white-space: pre;
+  }
+
+  .code-wrap .c-comment { color: rgba(138,184,154,0.6); }
+  .code-wrap .c-key     { color: #f5c49a; }
+  .code-wrap .c-val     { color: #9dc4f0; }
+  .code-wrap .c-str     { color: #c4e0a8; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--paper-3);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .card { grid-template-columns: auto 1fr; }
+    .card-score { flex-direction: row; align-items: center; grid-column: 2; }
+    .gv-arrow { display: none; }
+    .gv-col { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    .graph-visual { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <p class="header-eyebrow"><span class="dot"></span> Computational drug discovery</p>
+  <h1>Med<em>Match</em></h1>
+  <p class="header-sub">A beginner-friendly drug repurposing system inspired by EveryCure — finding new uses for existing medicines through shared biology.</p>
+  <div class="header-badge"><span class="dot"></span> 6 drugs &nbsp;·&nbsp; 6 diseases &nbsp;·&nbsp; 10 biological targets &nbsp;·&nbsp; 27 matches</div>
+</header>
+
+<main>
+
+  <!-- ── WHAT IS THIS ── -->
+  <section class="reveal">
+    <p class="section-label">About</p>
+    <h2>What is drug repurposing?</h2>
+    <p>Developing a new drug from scratch takes over a decade and costs billions of dollars. Drug repurposing is a smarter shortcut: take a medicine that already exists, and ask — could it also treat a completely different disease?</p>
+    <p>The key insight is biology. Every drug works by interacting with specific proteins inside your body, called <strong>biological targets</strong>. If a target is involved in two different diseases, a drug that hits that target might help treat both of them — even if nobody ever tried it.</p>
+    <p>This system automates that search. It compares every drug's targets against every disease's targets, and surfaces the overlaps.</p>
+  </section>
+
+  <!-- ── HOW IT WORKS ── -->
+  <section class="reveal">
+    <p class="section-label">Method</p>
+    <h2>How the matching works</h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">💊</div>
+        <p class="step-num">Step 01</p>
+        <h3>Store the drugs</h3>
+        <p>Each drug is stored with its already-approved disease — Metformin treats Diabetes, Aspirin treats Heart Disease, and so on.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">🔬</div>
+        <p class="step-num">Step 02</p>
+        <h3>Map biological targets</h3>
+        <p>Each drug is linked to the proteins it interacts with — like mTOR, NF-kB, or IL-6. These are the drug's "fingerprints" inside the body.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">🧬</div>
+        <p class="step-num">Step 03</p>
+        <h3>Link targets to diseases</h3>
+        <p>Research has shown which proteins are involved in each disease. Cancer, for example, involves mTOR, AMPK, NF-kB, and PI3K.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">⚡</div>
+        <p class="step-num">Step 04</p>
+        <h3>Find the overlap</h3>
+        <p>The engine compares every drug against every disease. Shared targets become a match. More shared targets = higher score.</p>
+      </div>
+    </div>
+
+    <!-- mini knowledge graph -->
+    <div class="graph-visual">
+      <div class="gv-col">
+        <p class="gv-label">Drug</p>
+        <span class="gv-pill drug">Metformin</span>
+        <span class="gv-pill drug">Rapamycin</span>
+        <span class="gv-pill drug">Tocilizumab</span>
+      </div>
+      <div class="gv-arrow">→</div>
+      <div class="gv-col">
+        <p class="gv-label">Biological target</p>
+        <span class="gv-pill target">mTOR</span>
+        <span class="gv-pill target">NF-kB</span>
+        <span class="gv-pill target">IL-6</span>
+        <span class="gv-pill target">AMPK</span>
+        <span class="gv-pill target">JAK</span>
+      </div>
+      <div class="gv-arrow">→</div>
+      <div class="gv-col">
+        <p class="gv-label">Disease</p>
+        <span class="gv-pill disease">Cancer</span>
+        <span class="gv-pill disease">Aging</span>
+        <span class="gv-pill disease">Long COVID</span>
+      </div>
+      <p class="gv-caption">Drug → shared target → disease &nbsp;=&nbsp; repurposing candidate</p>
+    </div>
+  </section>
+
+  <!-- ── RESULTS ── -->
+  <section class="reveal">
+    <p class="section-label">Output</p>
+    <h2>Repurposing candidates</h2>
+    <p>Every match below was found automatically by comparing biological targets. Results are ranked by score — the number of targets the drug and disease have in common.</p>
+
+    <div class="results-intro">
+      <span class="results-count" id="count-label">Showing 27 of 27 matches</span>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterCards('all', this)">All</button>
+        <button class="filter-btn" onclick="filterCards('strong', this)">Strong</button>
+        <button class="filter-btn" onclick="filterCards('moderate', this)">Moderate</button>
+        <button class="filter-btn" onclick="filterCards('weak', this)">Weak</button>
+      </div>
+    </div>
+
+    <div class="cards" id="cards">
+
+      <!-- STRONG (score 3) -->
+      <div class="card" data-strength="strong">
+        <span class="card-rank">#1</span>
+        <div class="card-body">
+          <p class="card-drug">Metformin</p>
+          <p class="card-arrow">Type 2 Diabetes &rarr; <strong>Cancer</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Diabetes</span>
+            <span class="tag disease">Cancer</span>
+            <span class="tag target">AMPK</span>
+            <span class="tag target">NF-kB</span>
+            <span class="tag target">mTOR</span>
+          </div>
+          <p class="card-explanation">Metformin may help treat Cancer because both are connected to AMPK, NF-kB and mTOR. This is considered a strong match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label strong">Strong</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODERATE cards (score 2) -->
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#2</span>
+        <div class="card-body">
+          <p class="card-drug">Metformin</p>
+          <p class="card-arrow">Type 2 Diabetes &rarr; <strong>Alzheimer's Disease</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Diabetes</span>
+            <span class="tag disease">Alzheimer's</span>
+            <span class="tag target">NF-kB</span>
+            <span class="tag target">mTOR</span>
+          </div>
+          <p class="card-explanation">Metformin may help treat Alzheimer's Disease because both are connected to NF-kB and mTOR. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#3</span>
+        <div class="card-body">
+          <p class="card-drug">Metformin</p>
+          <p class="card-arrow">Type 2 Diabetes &rarr; <strong>Aging</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Diabetes</span>
+            <span class="tag disease">Aging</span>
+            <span class="tag target">AMPK</span>
+            <span class="tag target">mTOR</span>
+          </div>
+          <p class="card-explanation">Metformin may help treat Aging because both are connected to AMPK and mTOR. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#4</span>
+        <div class="card-body">
+          <p class="card-drug">Ibuprofen</p>
+          <p class="card-arrow">Inflammation / Pain &rarr; <strong>COVID-19</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Pain</span>
+            <span class="tag disease">COVID-19</span>
+            <span class="tag target">COX-2</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Ibuprofen may help treat COVID-19 because both are connected to COX-2 and NF-kB. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#5</span>
+        <div class="card-body">
+          <p class="card-drug">Ibuprofen</p>
+          <p class="card-arrow">Inflammation / Pain &rarr; <strong>Rheumatoid Arthritis</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Pain</span>
+            <span class="tag disease">Rheumatoid Arthritis</span>
+            <span class="tag target">COX-2</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Ibuprofen may help treat Rheumatoid Arthritis because both are connected to COX-2 and NF-kB. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#6</span>
+        <div class="card-body">
+          <p class="card-drug">Rapamycin</p>
+          <p class="card-arrow">Organ Transplant Rejection &rarr; <strong>Cancer</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Transplant</span>
+            <span class="tag disease">Cancer</span>
+            <span class="tag target">PI3K</span>
+            <span class="tag target">mTOR</span>
+          </div>
+          <p class="card-explanation">Rapamycin may help treat Cancer because both are connected to PI3K and mTOR. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#7</span>
+        <div class="card-body">
+          <p class="card-drug">Rapamycin</p>
+          <p class="card-arrow">Organ Transplant Rejection &rarr; <strong>Aging</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Transplant</span>
+            <span class="tag disease">Aging</span>
+            <span class="tag target">PI3K</span>
+            <span class="tag target">mTOR</span>
+          </div>
+          <p class="card-explanation">Rapamycin may help treat Aging because both are connected to PI3K and mTOR. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#8</span>
+        <div class="card-body">
+          <p class="card-drug">Aspirin</p>
+          <p class="card-arrow">Heart Disease / Clotting &rarr; <strong>COVID-19</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Heart Disease</span>
+            <span class="tag disease">COVID-19</span>
+            <span class="tag target">COX-2</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Aspirin may help treat COVID-19 because both are connected to COX-2 and NF-kB. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#9</span>
+        <div class="card-body">
+          <p class="card-drug">Aspirin</p>
+          <p class="card-arrow">Heart Disease / Clotting &rarr; <strong>Rheumatoid Arthritis</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Heart Disease</span>
+            <span class="tag disease">Rheumatoid Arthritis</span>
+            <span class="tag target">COX-2</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Aspirin may help treat Rheumatoid Arthritis because both are connected to COX-2 and NF-kB. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#10</span>
+        <div class="card-body">
+          <p class="card-drug">Dexamethasone</p>
+          <p class="card-arrow">Autoimmune Disorders &rarr; <strong>Alzheimer's Disease</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Autoimmune</span>
+            <span class="tag disease">Alzheimer's</span>
+            <span class="tag target">IL-6</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Dexamethasone may help treat Alzheimer's Disease because both are connected to IL-6 and NF-kB. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#11</span>
+        <div class="card-body">
+          <p class="card-drug">Dexamethasone</p>
+          <p class="card-arrow">Autoimmune Disorders &rarr; <strong>COVID-19</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Autoimmune</span>
+            <span class="tag disease">COVID-19</span>
+            <span class="tag target">IL-6</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Dexamethasone may help treat COVID-19 because both are connected to IL-6 and NF-kB. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#12</span>
+        <div class="card-body">
+          <p class="card-drug">Dexamethasone</p>
+          <p class="card-arrow">Autoimmune Disorders &rarr; <strong>Rheumatoid Arthritis</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Autoimmune</span>
+            <span class="tag disease">Rheumatoid Arthritis</span>
+            <span class="tag target">IL-6</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Dexamethasone may help treat Rheumatoid Arthritis because both are connected to IL-6 and NF-kB. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#13</span>
+        <div class="card-body">
+          <p class="card-drug">Dexamethasone</p>
+          <p class="card-arrow">Autoimmune Disorders &rarr; <strong>Long COVID</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Autoimmune</span>
+            <span class="tag disease">Long COVID</span>
+            <span class="tag target">IL-6</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Dexamethasone may help treat Long COVID because both are connected to IL-6 and NF-kB. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="moderate">
+        <span class="card-rank">#14</span>
+        <div class="card-body">
+          <p class="card-drug">Tocilizumab</p>
+          <p class="card-arrow">Rheumatoid Arthritis &rarr; <strong>Long COVID</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Rheumatoid Arthritis</span>
+            <span class="tag disease">Long COVID</span>
+            <span class="tag target">IL-6</span>
+            <span class="tag target">JAK</span>
+          </div>
+          <p class="card-explanation">Tocilizumab may help treat Long COVID because both are connected to IL-6 and JAK. This is considered a moderate match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label moderate">Moderate</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEAK cards (score 1) — showing a representative selection -->
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#15</span>
+        <div class="card-body">
+          <p class="card-drug">Metformin</p>
+          <p class="card-arrow">Type 2 Diabetes &rarr; <strong>COVID-19</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Diabetes</span>
+            <span class="tag disease">COVID-19</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Metformin may help treat COVID-19 because both are connected to NF-kB. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#16</span>
+        <div class="card-body">
+          <p class="card-drug">Metformin</p>
+          <p class="card-arrow">Type 2 Diabetes &rarr; <strong>Rheumatoid Arthritis</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Diabetes</span>
+            <span class="tag disease">Rheumatoid Arthritis</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Metformin may help treat Rheumatoid Arthritis because both are connected to NF-kB. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#17</span>
+        <div class="card-body">
+          <p class="card-drug">Metformin</p>
+          <p class="card-arrow">Type 2 Diabetes &rarr; <strong>Long COVID</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Diabetes</span>
+            <span class="tag disease">Long COVID</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Metformin may help treat Long COVID because both are connected to NF-kB. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#18</span>
+        <div class="card-body">
+          <p class="card-drug">Ibuprofen</p>
+          <p class="card-arrow">Inflammation / Pain &rarr; <strong>Cancer</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Pain</span>
+            <span class="tag disease">Cancer</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Ibuprofen may help treat Cancer because both are connected to NF-kB. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#19</span>
+        <div class="card-body">
+          <p class="card-drug">Ibuprofen</p>
+          <p class="card-arrow">Inflammation / Pain &rarr; <strong>Alzheimer's Disease</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Pain</span>
+            <span class="tag disease">Alzheimer's</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Ibuprofen may help treat Alzheimer's Disease because both are connected to NF-kB. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#20</span>
+        <div class="card-body">
+          <p class="card-drug">Ibuprofen</p>
+          <p class="card-arrow">Inflammation / Pain &rarr; <strong>Long COVID</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Pain</span>
+            <span class="tag disease">Long COVID</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Ibuprofen may help treat Long COVID because both are connected to NF-kB. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#21</span>
+        <div class="card-body">
+          <p class="card-drug">Rapamycin</p>
+          <p class="card-arrow">Organ Transplant Rejection &rarr; <strong>Alzheimer's Disease</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Transplant</span>
+            <span class="tag disease">Alzheimer's</span>
+            <span class="tag target">mTOR</span>
+          </div>
+          <p class="card-explanation">Rapamycin may help treat Alzheimer's Disease because both are connected to mTOR. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#22</span>
+        <div class="card-body">
+          <p class="card-drug">Aspirin</p>
+          <p class="card-arrow">Heart Disease / Clotting &rarr; <strong>Cancer</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Heart Disease</span>
+            <span class="tag disease">Cancer</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Aspirin may help treat Cancer because both are connected to NF-kB. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#23</span>
+        <div class="card-body">
+          <p class="card-drug">Aspirin</p>
+          <p class="card-arrow">Heart Disease / Clotting &rarr; <strong>Alzheimer's Disease</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Heart Disease</span>
+            <span class="tag disease">Alzheimer's</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Aspirin may help treat Alzheimer's Disease because both are connected to NF-kB. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#24</span>
+        <div class="card-body">
+          <p class="card-drug">Aspirin</p>
+          <p class="card-arrow">Heart Disease / Clotting &rarr; <strong>Long COVID</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Heart Disease</span>
+            <span class="tag disease">Long COVID</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Aspirin may help treat Long COVID because both are connected to NF-kB. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#25</span>
+        <div class="card-body">
+          <p class="card-drug">Dexamethasone</p>
+          <p class="card-arrow">Autoimmune Disorders &rarr; <strong>Cancer</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Autoimmune</span>
+            <span class="tag disease">Cancer</span>
+            <span class="tag target">NF-kB</span>
+          </div>
+          <p class="card-explanation">Dexamethasone may help treat Cancer because both are connected to NF-kB. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#26</span>
+        <div class="card-body">
+          <p class="card-drug">Tocilizumab</p>
+          <p class="card-arrow">Rheumatoid Arthritis &rarr; <strong>Alzheimer's Disease</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Rheumatoid Arthritis</span>
+            <span class="tag disease">Alzheimer's</span>
+            <span class="tag target">IL-6</span>
+          </div>
+          <p class="card-explanation">Tocilizumab may help treat Alzheimer's Disease because both are connected to IL-6. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-strength="weak">
+        <span class="card-rank">#27</span>
+        <div class="card-body">
+          <p class="card-drug">Tocilizumab</p>
+          <p class="card-arrow">Rheumatoid Arthritis &rarr; <strong>COVID-19</strong></p>
+          <div class="card-meta">
+            <span class="tag approved">Rheumatoid Arthritis</span>
+            <span class="tag disease">COVID-19</span>
+            <span class="tag target">IL-6</span>
+          </div>
+          <p class="card-explanation">Tocilizumab may help treat COVID-19 because both are connected to IL-6. This is considered a weak match.</p>
+        </div>
+        <div class="card-score">
+          <span class="score-label weak">Weak</span>
+          <div class="score-bar">
+            <div class="score-pip filled"></div><div class="score-pip"></div><div class="score-pip"></div><div class="score-pip"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /cards -->
+  </section>
+
+  <!-- ── THE CODE ── -->
+  <section class="reveal">
+    <p class="section-label">Under the hood</p>
+    <h2>The Python behind it</h2>
+    <p>The entire matching logic is fewer than 20 lines of Python. The three dictionaries below are the full database — the rest is just comparison and sorting.</p>
+
+    <div class="code-wrap">
+<pre><span class="c-comment"># The three dictionaries that power everything</span>
+
+<span class="c-key">approved_uses</span> = {
+    <span class="c-str">"Metformin"</span>:     <span class="c-val">"Type 2 Diabetes"</span>,
+    <span class="c-str">"Tocilizumab"</span>:   <span class="c-val">"Rheumatoid Arthritis"</span>,
+    <span class="c-comment"># ... 4 more drugs</span>
+}
+
+<span class="c-key">drug_targets</span> = {
+    <span class="c-str">"Metformin"</span>:     [<span class="c-val">"AMPK"</span>, <span class="c-val">"mTOR"</span>, <span class="c-val">"NF-kB"</span>],
+    <span class="c-str">"Tocilizumab"</span>:   [<span class="c-val">"IL-6"</span>, <span class="c-val">"JAK"</span>],
+    <span class="c-comment"># ... 4 more drugs</span>
+}
+
+<span class="c-key">disease_targets</span> = {
+    <span class="c-str">"Cancer"</span>:    [<span class="c-val">"mTOR"</span>, <span class="c-val">"PI3K"</span>, <span class="c-val">"NF-kB"</span>, <span class="c-val">"AMPK"</span>],
+    <span class="c-str">"Long COVID"</span>: [<span class="c-val">"IL-6"</span>, <span class="c-val">"NF-kB"</span>, <span class="c-val">"JAK"</span>],
+    <span class="c-comment"># ... 4 more diseases</span>
+}
+
+<span class="c-comment"># The matching engine — one line does the work</span>
+<span class="c-key">shared</span> = <span class="c-val">set</span>(drug_targets) <span class="c-val">&</span> <span class="c-val">set</span>(disease_targets)
+<span class="c-key">score</span>  = <span class="c-val">len</span>(shared)  <span class="c-comment"># more shared = stronger match</span></pre>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  MedMatch &mdash; a beginner project inspired by EveryCure &nbsp;·&nbsp; built with Python &amp; HTML &nbsp;·&nbsp; for educational purposes only
+</footer>
+
+<script>
+  // ── SCROLL REVEAL ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ── FILTER BUTTONS ──
+  function filterCards(strength, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cards = document.querySelectorAll('.card');
+    let visible = 0;
+    cards.forEach(card => {
+      const show = strength === 'all' || card.dataset.strength === strength;
+      card.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+    document.getElementById('count-label').textContent =
+      `Showing ${visible} of 27 matches`;
+  }
+</script>
+
+</body>
+</html>
